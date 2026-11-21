@@ -1,50 +1,56 @@
 import axios from "axios";
-import { useEffect } from "react";
-import useAuth from "./useAuth";
+import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router";
+import useAuth from "./useAuth";
 
 const axiosSecure = axios.create({
-    baseURL: 'http://localhost:3000',
-    withCredentials: true
+    baseURL: import.meta.env.VITE_API_URL || "http://localhost:3000",
+    withCredentials: true,
 });
 
 const useAxiosSecure = () => {
-    const { user, logOut } = useAuth(); 
+    const { user, logOut } = useAuth();
     const navigate = useNavigate();
+    const isRedirectingRef = useRef(false);
 
     useEffect(() => {
-       
-        const reqInterceptor = axiosSecure.interceptors.request.use(async (config) => {
-            if (user) {
-                try {
-                    
-                    const token = await user.getIdToken(true);
-                    config.headers.Authorization = `Bearer ${token}`;
-                } catch (error) {
-                    console.error("Error getting Firebase token:", error);
+        const reqInterceptor = axiosSecure.interceptors.request.use(
+            async (config) => {
+                if (user) {
+                    try {
+                        const token = await user.getIdToken();
+                        config.headers.Authorization = `Bearer ${token}`;
+                    } catch (error) {
+                        console.error("Error getting Firebase token:", error);
+                    }
                 }
-            }
-            return config;
-        }, (error) => {
-            return Promise.reject(error);
-        });
+                return config;
+            },
+            (error) => Promise.reject(error)
+        );
 
-        // Response Interceptor: Handle 401 & 403
-        const resInterceptor = axiosSecure.interceptors.response.use((response) => {
-            return response;
-        }, async (error) => {
-            const statusCode = error.response?.status;
+        const resInterceptor = axiosSecure.interceptors.response.use(
+            (response) => response,
+            async (error) => {
+                const statusCode = error.response?.status;
 
-            if (statusCode === 401 || statusCode === 403) {
-                try {
-                    await logOut();
-                    navigate('/login');
-                } catch (err) {
-                    console.error("Logout error during interceptor:", err);
+                if ((statusCode === 401 || statusCode === 403) && !isRedirectingRef.current) {
+                    isRedirectingRef.current = true;
+                    try {
+                        await logOut();
+                        navigate("/login", { replace: true });
+                    } catch (err) {
+                        console.error("Logout error during interceptor:", err);
+                    } finally {
+                        setTimeout(() => {
+                            isRedirectingRef.current = false;
+                        }, 1000);
+                    }
                 }
+
+                return Promise.reject(error);
             }
-            return Promise.reject(error);
-        });
+        );
 
         return () => {
             axiosSecure.interceptors.request.eject(reqInterceptor);

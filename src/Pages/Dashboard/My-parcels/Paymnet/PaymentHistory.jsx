@@ -51,7 +51,7 @@ const PaymentHistory = () => {
     }
 
     return (
-        <div className="p-4 md:p-6 lg:p-2 max-w-7xl mx-auto overflow-hidden">
+        <div  className=" mx-auto overflow-hidden">
             {/* Inline CSS Animation Keyframes */}
             <style>{`
                 @keyframes slideInFromLeft {

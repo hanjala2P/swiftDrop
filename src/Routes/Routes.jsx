@@ -18,6 +18,8 @@ import PaymentSuccess from "../Pages/Dashboard/My-parcels/Paymnet/PaymentSuccess
 import PaymentCancel from "../Pages/Dashboard/My-parcels/Paymnet/paymentCancel";
 import PaymentHistory from "../Pages/Dashboard/My-parcels/Paymnet/PaymentHistory";
 import ApproveRiders from "../Pages/Dashboard/ApproveRiders/ApproveRiders";
+import UsersManagement from "../Pages/Dashboard/UsersManagement/UsersManagement";
+import AdminRoute from "./AdminRoute";
 
 
 const router = createBrowserRouter([
@@ -99,7 +101,11 @@ const router = createBrowserRouter([
             },
             {
                 path:'approve-riders',
-                element:<ApproveRiders></ApproveRiders>
+                element:<AdminRoute><ApproveRiders></ApproveRiders></AdminRoute>
+            },
+            {
+                path:'usersManagement',
+                element:<AdminRoute><UsersManagement></UsersManagement></AdminRoute>
             },
         ]
     }

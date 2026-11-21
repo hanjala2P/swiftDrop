@@ -5,13 +5,15 @@ import {
   ChevronLeft,
   ChevronRight
 } from "lucide-react";
-import { FaMotorcycle, FaSwift } from "react-icons/fa";
+import { FaMotorcycle, FaSwift, FaUser } from "react-icons/fa";
 import { MdDashboard } from "react-icons/md";
 import { FiHome, FiPackage, FiCreditCard, FiSettings } from "react-icons/fi";
 import useAuth from "../Hooks/useAuth";
+import useRole from "../Hooks/useRole";
 
 const DashboardLayout = () => {
     const { user } = useAuth();
+    const {role}=useRole()
     
     // Manual click toggle state (Pin/Unpin sidebar)
     const [isPinned, setIsPinned] = useState(false);
@@ -110,7 +112,9 @@ const DashboardLayout = () => {
                             {(isExpanded || isMobileOpen) && <span className="truncate">Payment History</span>}
                         </NavLink>
                     </li>
-                    <li>
+                    {
+                        role === 'admin' && <>
+                                            <li>
                         <NavLink 
                             to="/dashboard/approve-riders" 
                             onClick={() => setIsMobileOpen(false)}
@@ -129,6 +133,29 @@ const DashboardLayout = () => {
                             {(isExpanded || isMobileOpen) && <span className="truncate">Approve riders</span>}
                         </NavLink>
                     </li>
+                    <li>
+                        <NavLink 
+                            to="/dashboard/usersManagement" 
+                            data-tip="usersManagemnt"
+                            onClick={() => setIsMobileOpen(false)}
+                            className={({ isActive }) => 
+                                `flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
+                                    !isExpanded && !isMobileOpen ? "lg:justify-center lg:px-2" : ""
+                                } ${
+                                    isActive 
+                                        ? "bg-[#0B1E1B] text-[#D4ED31] font-semibold shadow-sm" 
+                                        : "text-gray-600 hover:bg-primary/15 hover:text-[#0B1E1B]"
+                                }`
+                            }
+                            title="Payment History"
+                        >
+                            <FaUser className="text-lg shrink-0" />
+                            {(isExpanded || isMobileOpen) && <span className="truncate">Users management</span>}
+                        </NavLink>
+                    </li>
+                        </>
+                    }
+
 
                     <li>
                         <button 
