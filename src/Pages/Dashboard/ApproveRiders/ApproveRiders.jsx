@@ -175,6 +175,16 @@ const ApproveRiders = () => {
             </div>
         );
     }
+    const getWorkStatusClass = (workStatus) => {
+    const classes = {
+        available: "bg-indigo-50 text-indigo-700 border-indigo-200",
+        "on-delivery": "bg-sky-50 text-sky-700 border-sky-200",
+        assigned: "bg-violet-50 text-violet-700 border-violet-200",
+        busy: "bg-amber-50 text-amber-700 border-amber-200",
+        offline: "bg-slate-100 text-slate-600 border-slate-200",
+    };
+    return classes[workStatus] || "bg-purple-50 text-purple-700 border-purple-200";
+};
 
     // Date formatting
     const formatDate = (date) => {
@@ -326,7 +336,8 @@ const ApproveRiders = () => {
                                 <th className="py-3 px-4">Name</th>
                                 <th className="py-3 px-4">Email</th>
                                 <th className="py-3 px-4">Phone</th>
-                                <th className="py-3 px-4">Status</th>
+                                <th className="py-3 px-4">Application Status</th>
+                                <th className="py-3 px-4">work Status</th>
                                 <th className="py-3 px-4">Applied Date</th>
                                 <th className="py-3 px-4 text-center">Action</th>
                             </tr>
@@ -356,6 +367,16 @@ const ApproveRiders = () => {
                                             {rider.status}
                                         </span>
                                     </td>
+                                    <td className="py-3.5 px-4 whitespace-nowrap">
+    <span
+        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold capitalize border ${getWorkStatusClass(
+            rider.workStatus
+        )}`}
+    >
+        <span className="h-1.5 w-1.5 rounded-full bg-current"></span>
+        {rider?.workStatus}
+    </span>
+</td>
                                     <td className="py-3.5 px-4 text-xs whitespace-nowrap">
                                         {rider.createdAt ? (
                                             <div className="flex flex-col">

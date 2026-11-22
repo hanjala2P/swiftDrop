@@ -6,7 +6,7 @@ import {
   ChevronRight
 } from "lucide-react";
 import { FaMotorcycle, FaSwift, FaUser } from "react-icons/fa";
-import { MdDashboard } from "react-icons/md";
+import { MdDashboard, MdDeliveryDining } from "react-icons/md";
 import { FiHome, FiPackage, FiCreditCard, FiSettings } from "react-icons/fi";
 import useAuth from "../Hooks/useAuth";
 import useRole from "../Hooks/useRole";
@@ -131,6 +131,23 @@ const DashboardLayout = () => {
                         >
                             <FaMotorcycle className="text-lg shrink-0" />
                             {(isExpanded || isMobileOpen) && <span className="truncate">Approve riders</span>}
+                        </NavLink>
+                        <NavLink 
+                            to="/dashboard/assign-riders" 
+                            onClick={() => setIsMobileOpen(false)}
+                            className={({ isActive }) => 
+                                `flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
+                                    !isExpanded && !isMobileOpen ? "lg:justify-center lg:px-2" : ""
+                                } ${
+                                    isActive 
+                                        ? "bg-[#0B1E1B] text-[#D4ED31] font-semibold shadow-sm" 
+                                        : "text-gray-600 hover:bg-primary/15 hover:text-[#0B1E1B]"
+                                }`
+                            }
+                            title="Payment History"
+                        >
+                            <MdDeliveryDining className="text-lg shrink-0" />
+                            {(isExpanded || isMobileOpen) && <span className="truncate">Assign riders</span>}
                         </NavLink>
                     </li>
                     <li>

@@ -20,6 +20,7 @@ import PaymentHistory from "../Pages/Dashboard/My-parcels/Paymnet/PaymentHistory
 import ApproveRiders from "../Pages/Dashboard/ApproveRiders/ApproveRiders";
 import UsersManagement from "../Pages/Dashboard/UsersManagement/UsersManagement";
 import AdminRoute from "./AdminRoute";
+import AssignRiders from "../Pages/Dashboard/AssignRiders/AssignRiders";
 
 
 const router = createBrowserRouter([
@@ -102,6 +103,10 @@ const router = createBrowserRouter([
             {
                 path:'approve-riders',
                 element:<AdminRoute><ApproveRiders></ApproveRiders></AdminRoute>
+            },
+            {
+                path:'assign-riders',
+                element:<AdminRoute><AssignRiders></AssignRiders></AdminRoute>
             },
             {
                 path:'usersManagement',
