@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery,keepPreviousData } from '@tanstack/react-query';
 import { FaUser, FaUserShield, FaUserTimes } from 'react-icons/fa';
 import Swal from 'sweetalert2';
 import useAxiosSecure from '../../../Hooks/userAxiosSecure';
@@ -28,13 +28,16 @@ const UserAvatar = ({ photoURL, displayName }) => {
 
 const UsersManagement = () => {
     const axiosSecure = useAxiosSecure();
-
+    const [search,setSearch]=useState('')
     const { data: users = [], isLoading, isError, error, refetch } = useQuery({
-        queryKey: ['users'],
+        queryKey: ['users',search],
         queryFn: async () => {
-            const res = await axiosSecure.get('/users');
+            const res = await axiosSecure.get('/users',{
+                params:{search}
+            });
             return res.data;
-        }
+        },
+        placeholderData: keepPreviousData,
     });
 
     const updateRole = (user, role, confirmText, successText) => {
@@ -167,9 +170,34 @@ const UsersManagement = () => {
                         View and manage registered accounts seamlessly.
                     </p>
                 </div>
-                <span className="bg-[var(--color-primary-light)] text-[var(--color-dark-text)] px-4 py-2 rounded-xl text-xs md:text-sm font-bold shadow-xs">
-                    Total Users: {users.length}
-                </span>
+<div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-6 lg:gap-10 w-full sm:w-auto">
+  <label className="input shadow-xs rounded-xl w-full sm:w-64 md:w-72">
+    <svg className="h-[1em] opacity-50 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+      <g
+        strokeLinejoin="round"
+        strokeLinecap="round"
+        strokeWidth="2.5"
+        fill="none"
+        stroke="currentColor"
+      >
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.3-4.3"></path>
+      </g>
+    </svg>
+    <input type="search"
+    value={search}
+    onChange={(e) => setSearch(e.target.value)}
+     className="grow min-w-0" placeholder="Search" />
+    <kbd className="kbd kbd-sm hidden sm:inline-flex">⌘</kbd>
+    <kbd className="kbd kbd-sm hidden sm:inline-flex">K</kbd>
+  </label>
+  <p>search text: {search}</p>
+
+  <span className="border border-primary whitespace-nowrap self-start sm:self-auto px-4 py-2 rounded-xl text-xs md:text-sm font-bold shadow-xs">
+    Total Users: {users.length}
+  </span>
+</div>
+               
             </div>
 
             {/* Mobile Cards */}
