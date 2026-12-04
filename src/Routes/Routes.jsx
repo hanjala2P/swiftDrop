@@ -21,6 +21,9 @@ import ApproveRiders from "../Pages/Dashboard/ApproveRiders/ApproveRiders";
 import UsersManagement from "../Pages/Dashboard/UsersManagement/UsersManagement";
 import AdminRoute from "./AdminRoute";
 import AssignRiders from "../Pages/Dashboard/AssignRiders/AssignRiders";
+import AssignedDelivery from "../Pages/Dashboard/AssignedDelivery/AssignedDelivery";
+import RiderRoute from "./RiderRoutes";
+import CompletedDeliveries from "../Pages/Dashboard/CompletedDeliveries/CompletedDeliveries";
 
 
 const router = createBrowserRouter([
@@ -100,6 +103,7 @@ const router = createBrowserRouter([
                 path:'payment-cancelled',
                 element:<PaymentCancel></PaymentCancel>
             },
+            // admin only routes
             {
                 path:'approve-riders',
                 element:<AdminRoute><ApproveRiders></ApproveRiders></AdminRoute>
@@ -111,6 +115,16 @@ const router = createBrowserRouter([
             {
                 path:'usersManagement',
                 element:<AdminRoute><UsersManagement></UsersManagement></AdminRoute>
+            },
+
+            // rider only routes
+            {
+                path:'assigned-delivery',
+                element:<RiderRoute><AssignedDelivery></AssignedDelivery></RiderRoute>
+            },
+            {
+                path:'completed-delivery',
+                element:<RiderRoute><CompletedDeliveries></CompletedDeliveries></RiderRoute>
             },
         ]
     }
