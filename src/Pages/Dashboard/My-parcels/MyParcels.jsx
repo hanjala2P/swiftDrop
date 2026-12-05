@@ -220,9 +220,15 @@ const getStatusBadge = (status = '') => {
                                         
                                         <td className="py-4 px-5">
                                             <span className="px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-600 capitalize">
-                                                {parcel.trackingId}
+                                               <Link to={`/parcelTrack/${parcel.trackingId}`}> {parcel.trackingId}</Link>
                                             </span>
                                         </td>
+                                        
+                                        {/* <td className="py-4 px-5">
+                                            
+                                               <Link to={`/parcelTrack/${parcel.trackingId}`}> {parcel.trackingId}</Link>
+                                          
+                                        </td> */}
                                         
                                         <td className="py-4 px-5 font-medium text-gray-600">
                                             {parcel.parcelWeight} KG

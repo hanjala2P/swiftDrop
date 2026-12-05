@@ -24,6 +24,7 @@ import AssignRiders from "../Pages/Dashboard/AssignRiders/AssignRiders";
 import AssignedDelivery from "../Pages/Dashboard/AssignedDelivery/AssignedDelivery";
 import RiderRoute from "./RiderRoutes";
 import CompletedDeliveries from "../Pages/Dashboard/CompletedDeliveries/CompletedDeliveries";
+import ParcelTracking from "../Pages/ParcelTracking/ParcelTracking";
 
 
 const router = createBrowserRouter([
@@ -71,6 +72,11 @@ const router = createBrowserRouter([
             {
                 path:'/test',
                 element:<Loading></Loading>
+            },
+            {
+                path:'/parcelTrack/:trackingId',
+                element:<ParcelTracking></ParcelTracking>
+
             },
             {
                 path:'/sendParcel',

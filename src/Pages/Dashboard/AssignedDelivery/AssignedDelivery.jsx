@@ -35,12 +35,14 @@ const AssignedDelivery = () => {
     enabled: !!user?.email,
     queryFn: async () => {
       const res = await axiosSecure.get(
-        `/parcels/riders?riderEmail=${encodeURIComponent(
-          user.email
-        )}&deliveryStatus=rider_assigned`
+        `/parcels/riders?riderEmail=${encodeURIComponent(user.email)}`
       );
       const list = Array.isArray(res.data) ? res.data : [];
-      return list.filter((p) => p.deliveryStatus !== "parcel_delivered");
+      return list.filter(
+        (p) =>
+          p.deliveryStatus !== "parcel_delivered" &&
+          p.deliveryStatus !== "rider_rejected"
+      );
     },
   });
 
@@ -50,6 +52,7 @@ const AssignedDelivery = () => {
     const statusInfo = {
       deliveryStatus: status,
       riderId: parcel.riderId,
+      trackingId: parcel.trackingId,
     };
 
     const readableStatus = status.split("_").join(" ");

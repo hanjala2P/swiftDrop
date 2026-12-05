@@ -14,28 +14,55 @@ const AssignRiders = () => {
     isLoading,
     refetch: refetchParcels,
   } = useQuery({
-    queryKey: ["parcels", "pending-pickup"],
+    queryKey: ["parcels", "assign-riders-queue"],
     queryFn: async () => {
       const res = await axiosSecure.get(
         "/parcels?deliveryStatus=pending-pickup"
       );
-      return res.data;
+      const pendingList = Array.isArray(res.data) ? res.data : [];
+
+      if (pendingList.length > 0) {
+        return pendingList;
+      }
+
+      // Paid ('parcel_paid') ba onno unassigned parcel-gulo fallback hisebe load kora
+      const allRes = await axiosSecure.get("/parcels");
+      const allParcels = Array.isArray(allRes.data) ? allRes.data : [];
+      return allParcels.filter(
+        (p) => !p.riderId && p.deliveryStatus !== "parcel_delivered"
+      );
     },
   });
 
-  const district =
-    selectedParcel?.senderDistrict || selectedParcel?.pickupDistrict || "";
+  const getParcelDistrict = (parcel) =>
+    parcel?.pickupDistrict ||
+    parcel?.senderDistrict ||
+    parcel?.district ||
+    "";
 
-  const { data: riders = [] } = useQuery({
-    queryKey: ["riders", district, "available"],
-    enabled: !!district,
+  const selectedDistrict = getParcelDistrict(selectedParcel);
+
+  const { data: riders = [], isLoading: isLoadingRiders } = useQuery({
+    queryKey: ["riders", selectedDistrict, "available", !!selectedParcel],
+    enabled: !!selectedParcel,
     queryFn: async () => {
+      const districtParam = selectedDistrict
+        ? `&district=${encodeURIComponent(selectedDistrict)}`
+        : "";
       const res = await axiosSecure.get(
-        `/riders?status=approved&district=${encodeURIComponent(
-          district
-        )}&workStatus=available`
+        `/riders?status=approved&workStatus=available${districtParam}`
       );
-      return res.data;
+      const list = Array.isArray(res.data) ? res.data : [];
+
+      // District match na pele ba district N/A hole approved available riders fallback dekhabo
+      if (selectedDistrict && list.length === 0) {
+        const fallbackRes = await axiosSecure.get(
+          `/riders?status=approved&workStatus=available`
+        );
+        return Array.isArray(fallbackRes.data) ? fallbackRes.data : [];
+      }
+
+      return list;
     },
   });
 
@@ -74,6 +101,7 @@ const AssignRiders = () => {
       riderName: rider.name,
       riderPhone: rider.phone,
       parcelId: selectedParcel._id,
+      trackingId: selectedParcel.trackingId,
     };
 
     try {
@@ -83,7 +111,7 @@ const AssignRiders = () => {
       );
 
       if (res.data?.modifiedCount || res.data?.success) {
-        refetchParcels();
+        await refetchParcels();
         setSelectedParcel(null);
         await Swal.fire({
           title: "Rider Assigned!",
@@ -103,10 +131,13 @@ const AssignRiders = () => {
         });
       }
     } catch (err) {
-      console.error(err);
+      console.error("Assign Rider Error:", err);
       await Swal.fire({
         title: "Assign Failed",
-        text: err?.response?.data?.message || "Could not assign rider.",
+        text:
+          err?.response?.data?.error ||
+          err?.response?.data?.message ||
+          "Could not assign rider.",
         icon: "error",
         confirmButtonText: "OK",
         confirmButtonColor: "#DC2626",
@@ -154,81 +185,85 @@ const AssignRiders = () => {
           </thead>
 
           <tbody className="block md:table-row-group divide-y divide-gray-100 text-sm space-y-3 md:space-y-0">
-            {parcels.map((parcel, index) => (
-              <tr
-                key={parcel._id}
-                className="block md:table-row rounded-2xl md:rounded-none border md:border-0 border-gray-100 p-4 md:p-0 space-y-2.5 md:space-y-0 hover:bg-gray-50/60"
-              >
-                <td className="flex md:table-cell items-center justify-between py-1 md:py-4 px-1 md:px-5 text-gray-500 md:text-gray-400 font-semibold">
-                  <span className="md:hidden text-xs uppercase text-gray-400">
-                    No
-                  </span>
-                  <span>{index + 1}</span>
-                </td>
+            {parcels.map((parcel, index) => {
+              const parcelDistrict = getParcelDistrict(parcel);
 
-                <td className="flex md:table-cell items-center justify-between py-1 md:py-4 px-1 md:px-5 font-bold text-gray-800">
-                  <span className="md:hidden text-xs uppercase font-semibold text-gray-400">
-                    Name
-                  </span>
-                  <span>{parcel.parcelName || "Untitled Parcel"}</span>
-                </td>
+              return (
+                <tr
+                  key={parcel._id}
+                  className="block md:table-row rounded-2xl md:rounded-none border md:border-0 border-gray-100 p-4 md:p-0 space-y-2.5 md:space-y-0 hover:bg-gray-50/60"
+                >
+                  <td className="flex md:table-cell items-center justify-between py-1 md:py-4 px-1 md:px-5 text-gray-500 md:text-gray-400 font-semibold">
+                    <span className="md:hidden text-xs uppercase text-gray-400">
+                      No
+                    </span>
+                    <span>{index + 1}</span>
+                  </td>
 
-                <td className="flex md:table-cell items-center justify-between py-1 md:py-4 px-1 md:px-5 font-bold text-gray-900">
-                  <span className="md:hidden text-xs uppercase font-semibold text-gray-400">
-                    Cost
-                  </span>
-                  <span>{parcel.cost || 0} TK</span>
-                </td>
+                  <td className="flex md:table-cell items-center justify-between py-1 md:py-4 px-1 md:px-5 font-bold text-gray-800">
+                    <span className="md:hidden text-xs uppercase font-semibold text-gray-400">
+                      Name
+                    </span>
+                    <span>{parcel.parcelName || "Untitled Parcel"}</span>
+                  </td>
 
-                <td className="flex md:table-cell items-center justify-between py-1 md:py-4 px-1 md:px-5 text-xs">
-                  <span className="md:hidden text-xs uppercase font-semibold text-gray-400">
-                    CreatedAt
-                  </span>
-                  {parcel.createdAt ? (
-                    <div className="flex flex-col text-right md:text-left">
-                      <span className="font-semibold text-gray-700">
-                        {new Date(parcel.createdAt).toLocaleDateString("en-GB", {
-                          day: "numeric",
-                          month: "short",
-                          year: "numeric",
-                        })}
-                      </span>
-                      <span className="text-[11px] text-gray-400">
-                        {new Date(parcel.createdAt).toLocaleTimeString("en-GB", {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                          hour12: true,
-                        })}
-                      </span>
-                    </div>
-                  ) : (
-                    <span className="text-gray-400">N/A</span>
-                  )}
-                </td>
+                  <td className="flex md:table-cell items-center justify-between py-1 md:py-4 px-1 md:px-5 font-bold text-gray-900">
+                    <span className="md:hidden text-xs uppercase font-semibold text-gray-400">
+                      Cost
+                    </span>
+                    <span>{parcel.cost || 0} TK</span>
+                  </td>
 
-                <td className="flex md:table-cell items-center justify-between py-1 md:py-4 px-1 md:px-5">
-                  <span className="md:hidden text-xs uppercase font-semibold text-gray-400">
-                    Pickup District
-                  </span>
-                  <span className="px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-700 capitalize">
-                    {parcel.pickupDistrict || parcel.senderDistrict || "N/A"}
-                  </span>
-                </td>
+                  <td className="flex md:table-cell items-center justify-between py-1 md:py-4 px-1 md:px-5 text-xs">
+                    <span className="md:hidden text-xs uppercase font-semibold text-gray-400">
+                      CreatedAt
+                    </span>
+                    {parcel.createdAt ? (
+                      <div className="flex flex-col text-right md:text-left">
+                        <span className="font-semibold text-gray-700">
+                          {new Date(parcel.createdAt).toLocaleDateString("en-GB", {
+                            day: "numeric",
+                            month: "short",
+                            year: "numeric",
+                          })}
+                        </span>
+                        <span className="text-[11px] text-gray-400">
+                          {new Date(parcel.createdAt).toLocaleTimeString("en-GB", {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                            hour12: true,
+                          })}
+                        </span>
+                      </div>
+                    ) : (
+                      <span className="text-gray-400">N/A</span>
+                    )}
+                  </td>
 
-                <td className="flex md:table-cell items-center justify-between md:justify-center pt-2 md:py-4 px-1 md:px-5 border-t md:border-0 border-gray-100 text-center">
-                  <span className="md:hidden text-xs uppercase font-semibold text-gray-400">
-                    Action
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => openAssignRider(parcel)}
-                    className="btn btn-sm bg-primary hover:bg-primary/80 border-none text-secondary font-bold px-4 rounded-xl cursor-pointer"
-                  >
-                    Find Rider
-                  </button>
-                </td>
-              </tr>
-            ))}
+                  <td className="flex md:table-cell items-center justify-between py-1 md:py-4 px-1 md:px-5">
+                    <span className="md:hidden text-xs uppercase font-semibold text-gray-400">
+                      Pickup District
+                    </span>
+                    <span className="px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-700 capitalize">
+                      {parcelDistrict || "N/A"}
+                    </span>
+                  </td>
+
+                  <td className="flex md:table-cell items-center justify-between md:justify-center pt-2 md:py-4 px-1 md:px-5 border-t md:border-0 border-gray-100 text-center">
+                    <span className="md:hidden text-xs uppercase font-semibold text-gray-400">
+                      Action
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => openAssignRider(parcel)}
+                      className="btn btn-sm bg-primary hover:bg-primary/80 border-none text-secondary font-bold px-4 rounded-xl cursor-pointer"
+                    >
+                      Find Rider
+                    </button>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
 
@@ -260,14 +295,16 @@ const AssignRiders = () => {
             </span>{" "}
             — District:{" "}
             <span className="font-semibold capitalize">
-              {selectedParcel?.pickupDistrict ||
-                selectedParcel?.senderDistrict ||
-                "N/A"}
+              {selectedDistrict || "N/A"}
             </span>
           </p>
 
           <div className="space-y-2 max-h-60 overflow-y-auto">
-            {riders.length > 0 ? (
+            {isLoadingRiders ? (
+              <div className="py-6 text-center">
+                <span className="loading loading-spinner loading-md text-primary"></span>
+              </div>
+            ) : riders.length > 0 ? (
               riders.map((rider, i) => (
                 <div
                   key={rider._id}
@@ -299,7 +336,7 @@ const AssignRiders = () => {
               ))
             ) : (
               <p className="text-xs text-gray-400 py-2">
-                No available riders found for this district.
+                No available riders found right now.
               </p>
             )}
           </div>
