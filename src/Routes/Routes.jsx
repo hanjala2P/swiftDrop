@@ -25,115 +25,182 @@ import AssignedDelivery from "../Pages/Dashboard/AssignedDelivery/AssignedDelive
 import RiderRoute from "./RiderRoutes";
 import CompletedDeliveries from "../Pages/Dashboard/CompletedDeliveries/CompletedDeliveries";
 import ParcelTracking from "../Pages/ParcelTracking/ParcelTracking";
+import OverviewDashboard from "../Pages/Dashboard/Overview/OverviewDashboard";
+import UserProfile from "../Pages/UserProfile/UserProfile";
+import Settings from "../Pages/Dashboard/Settings/Settings";
 
+const fetchServicesCenter = () =>
+    fetch("/src/Pages/Shared/Navbar/Navdata/servicesCenter.json").then((res) => {
+        if (!res.ok) {
+            throw new Error("Failed to load service centers");
+        }
+        return res.json();
+    });
 
 const router = createBrowserRouter([
     {
-        path:'/' , element:<Layout></Layout>,
-        children:[
+        path: "/",
+        element: <Layout />,
+        children: [
             {
-                index:true,
-                element:<Home></Home>
+                index: true,
+                element: <Home />,
             },
             {
-                path:'/be-a-rider',
-                element:<PrivateRoute><BeARider></BeARider></PrivateRoute>,
-                loader: () =>fetch('/src/Pages/Shared/Navbar/Navdata/servicesCenter.json').then(res => res.json())
+                path: "/be-a-rider",
+                element: (
+                    <PrivateRoute>
+                        <BeARider />
+                    </PrivateRoute>
+                ),
+                loader: fetchServicesCenter,
             },
             {
-                path:'/pricing',
-                element:<PricingCalculator></PricingCalculator>
+                path: "/pricing",
+                element: <PricingCalculator />,
             },
             {
-                path:'/services',
-                element:<div className="mt-18">
-                    <h2 className="text-2xl font-bold loading-spinner text-gray-700 text-center">this site is now under development</h2>
-                    <h2 className="text-2xl font-bold text-white P-5 bg-primary text-center">this site is now under development</h2>
-                    <Loading></Loading>
-                </div>
+                path: "/services",
+                element: (
+                    <div className="mt-12 space-y-4">
+                        <h2 className="text-2xl font-bold text-gray-700 text-center">
+                            This site is now under development
+                        </h2>
+                        <Loading
+                            variant="compact"
+                            label="Preparing services page..."
+                        />
+                    </div>
+                ),
             },
             {
-                path:'/about',
-                element:<AboutUs></AboutUs>
+                path: "/about",
+                element: <AboutUs />,
             },
             {
-                path:'/coverage',
-                element:<Coverage></Coverage>,
-                loader: () =>fetch('/src/Pages/Shared/Navbar/Navdata/servicesCenter.json').then(res => res.json())
+                path: "/coverage",
+                element: <Coverage />,
+                loader: fetchServicesCenter,
             },
             {
-                path:'/login',
-                element:<Login></Login>
+                path: "/login",
+                element: <Login />,
             },
             {
-                path:'/register',
-                element:<Register></Register>
+                path: "/register",
+                element: <Register />,
             },
             {
-                path:'/test',
-                element:<Loading></Loading>
+                path: "/profile",
+                element: (
+                    <PrivateRoute>
+                        <UserProfile />
+                    </PrivateRoute>
+                ),
             },
             {
-                path:'/parcelTrack/:trackingId',
-                element:<ParcelTracking></ParcelTracking>
-
+                path: "/test",
+                element: <Loading variant="full" label="Testing SwiftDrop loader..." />,
             },
             {
-                path:'/sendParcel',
-                element:<PrivateRoute><SendAParcel></SendAParcel></PrivateRoute>,
-                loader: () =>fetch('/src/Pages/Shared/Navbar/Navdata/servicesCenter.json').then(res => res.json())
+                path: "/parcelTrack/:trackingId",
+                element: <ParcelTracking />,
             },
-        ]
+            {
+                path: "/sendParcel",
+                element: (
+                    <PrivateRoute>
+                        <SendAParcel />
+                    </PrivateRoute>
+                ),
+                loader: fetchServicesCenter,
+            },
+        ],
     },
     {
-        path:'/dashboard',
-        element:<PrivateRoute><DashboardLayout></DashboardLayout></PrivateRoute>,
-        children:[
+        path: "/dashboard",
+        element: (
+            <PrivateRoute>
+                <DashboardLayout />
+            </PrivateRoute>
+        ),
+        children: [
             {
-              path:'my-parcels', 
-              element:<MyParcels></MyParcels>
+                index: true,
+                element: <OverviewDashboard />,
             },
             {
-              path:'payment-history', 
-              element:<PaymentHistory></PaymentHistory>
+                path: "overviewDashboard",
+                element: <OverviewDashboard />,
             },
             {
-                path:'payment/:parcelId',
-                element:<Payment></Payment> ,
+                path: "settings",
+                element: <Settings />,
             },
             {
-                path:'payment-success',
-                element:<PaymentSuccess></PaymentSuccess>
+                path: "my-parcels",
+                element: <MyParcels />,
             },
             {
-                path:'payment-cancelled',
-                element:<PaymentCancel></PaymentCancel>
+                path: "payment-history",
+                element: <PaymentHistory />,
+            },
+            {
+                path: "payment/:parcelId",
+                element: <Payment />,
+            },
+            {
+                path: "payment-success",
+                element: <PaymentSuccess />,
+            },
+            {
+                path: "payment-cancelled",
+                element: <PaymentCancel />,
             },
             // admin only routes
             {
-                path:'approve-riders',
-                element:<AdminRoute><ApproveRiders></ApproveRiders></AdminRoute>
+                path: "approve-riders",
+                element: (
+                    <AdminRoute>
+                        <ApproveRiders />
+                    </AdminRoute>
+                ),
             },
             {
-                path:'assign-riders',
-                element:<AdminRoute><AssignRiders></AssignRiders></AdminRoute>
+                path: "assign-riders",
+                element: (
+                    <AdminRoute>
+                        <AssignRiders />
+                    </AdminRoute>
+                ),
             },
             {
-                path:'usersManagement',
-                element:<AdminRoute><UsersManagement></UsersManagement></AdminRoute>
+                path: "usersManagement",
+                element: (
+                    <AdminRoute>
+                        <UsersManagement />
+                    </AdminRoute>
+                ),
             },
-
             // rider only routes
             {
-                path:'assigned-delivery',
-                element:<RiderRoute><AssignedDelivery></AssignedDelivery></RiderRoute>
+                path: "assigned-delivery",
+                element: (
+                    <RiderRoute>
+                        <AssignedDelivery />
+                    </RiderRoute>
+                ),
             },
             {
-                path:'completed-delivery',
-                element:<RiderRoute><CompletedDeliveries></CompletedDeliveries></RiderRoute>
+                path: "completed-delivery",
+                element: (
+                    <RiderRoute>
+                        <CompletedDeliveries />
+                    </RiderRoute>
+                ),
             },
-        ]
-    }
+        ],
+    },
 ]);
 
 export default router;

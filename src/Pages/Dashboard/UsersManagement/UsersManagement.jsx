@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { useQuery,keepPreviousData } from '@tanstack/react-query';
+import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { FaUser, FaUserShield, FaUserTimes } from 'react-icons/fa';
+import { Link } from 'react-router';
 import Swal from 'sweetalert2';
 import useAxiosSecure from '../../../Hooks/userAxiosSecure';
 
@@ -28,17 +29,26 @@ const UserAvatar = ({ photoURL, displayName }) => {
 
 const UsersManagement = () => {
     const axiosSecure = useAxiosSecure();
-    const [search,setSearch]=useState('')
-    const { data: users = [], isLoading, isError, error, refetch } = useQuery({
-        queryKey: ['users',search],
+    const [search, setSearch] = useState('');
+    const [page, setPage] = useState(1);
+    const limit = 8;
+
+    const { data, isLoading, isError, error, refetch } = useQuery({
+        queryKey: ['users', search, page, limit],
         queryFn: async () => {
-            const res = await axiosSecure.get('/users',{
-                params:{search}
+            const res = await axiosSecure.get('/users', {
+                params: { search, page, limit },
             });
             return res.data;
         },
         placeholderData: keepPreviousData,
     });
+
+    const users = Array.isArray(data) ? data : data?.users || [];
+    const totalUsers = Array.isArray(data) ? users.length : data?.totalUsers || users.length;
+    const totalPages = Array.isArray(data)
+        ? 1
+        : Math.max(data?.totalPages || Math.ceil(totalUsers / limit) || 1, 1);
 
     const updateRole = (user, role, confirmText, successText) => {
         const userName = user.displayName || user.email || 'this user';
@@ -78,20 +88,10 @@ const UsersManagement = () => {
     };
 
     const handleMakeAdmin = (user) =>
-        updateRole(
-            user,
-            'admin',
-            'Do you want to make {name} an admin?',
-            '{name} is now an admin.'
-        );
+        updateRole(user, 'admin', 'Do you want to make {name} an admin?', '{name} is now an admin.');
 
     const handleRemoveAdmin = (user) =>
-        updateRole(
-            user,
-            'user',
-            'Do you want to remove admin access from {name}?',
-            'Admin access removed from {name}.'
-        );
+        updateRole(user, 'user', 'Do you want to remove admin access from {name}?', 'Admin access removed from {name}.');
 
     const formatDate = (dateValue) =>
         dateValue
@@ -152,98 +152,39 @@ const UsersManagement = () => {
     }
 
     return (
-        <div className="mx-auto overflow-hidden">
-            <style>{`
-                @keyframes slideInFromLeft {
-                    0% { opacity: 0; transform: translateX(-50px); }
-                    100% { opacity: 1; transform: translateX(0); }
-                }
-                .animate-slide-in { animation: slideInFromLeft 0.5s ease-out forwards; }
-            `}</style>
-
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+        <div className="mx-auto overflow-hidden space-y-5">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div>
                     <h2 className="text-xl md:text-2xl font-bold font-heading text-gray-900">
                         Users Management
                     </h2>
                     <p className="text-xs md:text-sm text-gray-500 mt-0.5">
-                        View and manage registered accounts seamlessly.
+                        Click a user name to inspect profile details, parcels, and payment history.
                     </p>
                 </div>
-<div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-6 lg:gap-10 w-full sm:w-auto">
-  <label className="input shadow-xs rounded-xl w-full sm:w-64 md:w-72">
-    <svg className="h-[1em] opacity-50 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-      <g
-        strokeLinejoin="round"
-        strokeLinecap="round"
-        strokeWidth="2.5"
-        fill="none"
-        stroke="currentColor"
-      >
-        <circle cx="11" cy="11" r="8"></circle>
-        <path d="m21 21-4.3-4.3"></path>
-      </g>
-    </svg>
-    <input type="search"
-    value={search}
-    onChange={(e) => setSearch(e.target.value)}
-     className="grow min-w-0" placeholder="Search" />
-    <kbd className="kbd kbd-sm hidden sm:inline-flex">⌘</kbd>
-    <kbd className="kbd kbd-sm hidden sm:inline-flex">K</kbd>
-  </label>
-  <p>search text: {search}</p>
 
-  <span className="border border-primary whitespace-nowrap self-start sm:self-auto px-4 py-2 rounded-xl text-xs md:text-sm font-bold shadow-xs">
-    Total Users: {users.length}
-  </span>
-</div>
-               
-            </div>
+                <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full sm:w-auto">
+                    <label className="input shadow-xs rounded-xl w-full sm:w-64 md:w-72">
+                        <input
+                            type="search"
+                            value={search}
+                            onChange={(e) => {
+                                setSearch(e.target.value);
+                                setPage(1);
+                            }}
+                            className="grow min-w-0"
+                            placeholder="Search name or email..."
+                        />
+                    </label>
 
-            {/* Mobile Cards */}
-            <div className="grid grid-cols-1 gap-4 md:hidden">
-                {users.map((user, index) => (
-                    <div
-                        key={user._id || user.email || index}
-                        className="bg-white p-4 rounded-2xl border border-gray-100 shadow-xs space-y-3 animate-slide-in opacity-0"
-                        style={{ animationDelay: `${index * 0.1}s` }}
-                    >
-                        <div className="flex justify-between items-start gap-3">
-                            <div className="flex items-center gap-3 min-w-0">
-                                <UserAvatar photoURL={user.photoURL} displayName={user.displayName} />
-                                <div className="min-w-0">
-                                    <span className="text-xs text-gray-400 font-medium">#{index + 1}</span>
-                                    <h3 className="font-bold text-gray-900 text-base truncate">
-                                        {user.displayName || 'Unnamed User'}
-                                    </h3>
-                                </div>
-                            </div>
-                            <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-600 capitalize shrink-0">
-                                {user.role || 'user'}
-                            </span>
-                        </div>
-
-                        <div className="space-y-2 text-xs text-gray-600 bg-gray-50/80 p-3 rounded-xl">
-                            <div>
-                                <span className="text-gray-400 block font-medium">Email</span>
-                                <span className="font-semibold text-gray-800 break-all">{user.email}</span>
-                            </div>
-                            <div className="pt-1 border-t border-gray-200/60">
-                                <span className="text-gray-400 block font-medium">Joined Date & Time</span>
-                                <p className="font-semibold text-gray-700">{formatDate(user.createdAt)}</p>
-                                <p className="text-[10px] text-gray-400">{formatTime(user.createdAt)}</p>
-                            </div>
-                        </div>
-
-                        <div className="pt-2 border-t border-gray-100 flex justify-end">
-                            {renderActionButton(user)}
-                        </div>
-                    </div>
-                ))}
+                    <span className="border border-primary whitespace-nowrap px-4 py-2 rounded-xl text-xs md:text-sm font-bold shadow-xs">
+                        Total Users: {totalUsers}
+                    </span>
+                </div>
             </div>
 
             {/* Desktop Table */}
-            <div className="hidden md:block bg-white rounded-2xl border border-gray-100 shadow-xs overflow-hidden">
+            <div className="bg-white rounded-2xl border border-gray-100 shadow-xs overflow-hidden">
                 <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                         <thead>
@@ -258,19 +199,21 @@ const UsersManagement = () => {
                         </thead>
                         <tbody className="divide-y divide-gray-100 text-sm">
                             {users.map((user, index) => (
-                                <tr
-                                    key={user._id || user.email || index}
-                                    className="hover:bg-gray-50/60 transition-colors animate-slide-in opacity-0"
-                                    style={{ animationDelay: `${index * 0.08}s` }}
-                                >
-                                    <td className="py-4 px-5 text-gray-400 font-semibold">{index + 1}</td>
+                                <tr key={user._id || user.email || index} className="hover:bg-gray-50/60 transition-colors">
+                                    <td className="py-4 px-5 text-gray-400 font-semibold">
+                                        {(page - 1) * limit + index + 1}
+                                    </td>
                                     <td className="py-4 px-5">
-                                        <div className="flex items-center gap-3">
+                                        <Link
+                                            to="/profile"
+                                            state={{ targetUser: user }}
+                                            className="flex items-center gap-3 group"
+                                        >
                                             <UserAvatar photoURL={user.photoURL} displayName={user.displayName} />
-                                            <span className="font-bold text-gray-800">
+                                            <span className="font-bold text-gray-800 group-hover:text-[#0B1E1B] group-hover:underline">
                                                 {user.displayName || 'Unnamed User'}
                                             </span>
-                                        </div>
+                                        </Link>
                                     </td>
                                     <td className="py-4 px-5 font-medium text-gray-600">{user.email}</td>
                                     <td className="py-4 px-5">
@@ -279,18 +222,10 @@ const UsersManagement = () => {
                                         </span>
                                     </td>
                                     <td className="py-4 px-5 text-xs whitespace-nowrap">
-                                        {user.createdAt ? (
-                                            <div className="flex flex-col">
-                                                <span className="font-semibold text-gray-700">
-                                                    {formatDate(user.createdAt)}
-                                                </span>
-                                                <span className="text-[11px] text-gray-400 font-medium">
-                                                    {formatTime(user.createdAt)}
-                                                </span>
-                                            </div>
-                                        ) : (
-                                            <span className="text-gray-400">N/A</span>
-                                        )}
+                                        <div className="flex flex-col">
+                                            <span className="font-semibold text-gray-700">{formatDate(user.createdAt)}</span>
+                                            <span className="text-[11px] text-gray-400 font-medium">{formatTime(user.createdAt)}</span>
+                                        </div>
                                     </td>
                                     <td className="py-4 px-5 text-center">{renderActionButton(user)}</td>
                                 </tr>
@@ -300,12 +235,45 @@ const UsersManagement = () => {
                 </div>
             </div>
 
-            {users.length === 0 && (
-                <div className="bg-white rounded-2xl border border-gray-100 p-12 text-center text-gray-400 mt-4 shadow-xs">
-                    <p className="text-base font-semibold text-gray-600">No users found.</p>
-                    <p className="text-xs text-gray-400 mt-1">There are no registered users in the database yet.</p>
+            {/* Pagination Controls */}
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white rounded-2xl border border-gray-100 px-5 py-3.5 text-xs sm:text-sm">
+                <p className="text-gray-500">
+                    Page <strong className="text-gray-900">{page}</strong> of{' '}
+                    <strong className="text-gray-900">{totalPages}</strong>
+                </p>
+                <div className="flex items-center gap-2">
+                    <button
+                        type="button"
+                        disabled={page <= 1}
+                        onClick={() => setPage((p) => Math.max(p - 1, 1))}
+                        className="btn btn-sm rounded-xl disabled:opacity-50"
+                    >
+                        Prev
+                    </button>
+                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
+                        <button
+                            key={pageNum}
+                            type="button"
+                            onClick={() => setPage(pageNum)}
+                            className={`btn btn-sm rounded-xl ${
+                                pageNum === page
+                                    ? 'bg-[#0B1E1B] text-[#D4ED31] border-none'
+                                    : 'bg-gray-100 text-gray-700 border-none'
+                            }`}
+                        >
+                            {pageNum}
+                        </button>
+                    ))}
+                    <button
+                        type="button"
+                        disabled={page >= totalPages}
+                        onClick={() => setPage((p) => Math.min(p + 1, totalPages))}
+                        className="btn btn-sm rounded-xl disabled:opacity-50"
+                    >
+                        Next
+                    </button>
                 </div>
-            )}
+            </div>
         </div>
     );
 };

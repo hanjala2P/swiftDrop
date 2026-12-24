@@ -7,6 +7,7 @@ import FeaturesSection from './FeaturesSection/FeaturesSection';
 import MerchantCtaSection from './MerchantCtaSection/MerchantCtaSection';
 import CustomerSays from './CustomerSays/CustomerSays';
 import FaqSection from './FaqSection/FaqSection';
+import AboutUs from '../Pages/Shared/Navbar/Navdata/AboutUs';
 
 const Home = () => {
     return (
@@ -18,6 +19,7 @@ const Home = () => {
            <FeaturesSection></FeaturesSection>
            <MerchantCtaSection></MerchantCtaSection>
            <CustomerSays></CustomerSays>
+           <AboutUs></AboutUs>
             <FaqSection></FaqSection>
         </div>
     );

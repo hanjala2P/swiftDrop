@@ -1,33 +1,32 @@
 import React from 'react';
-import "react-responsive-carousel/lib/styles/carousel.min.css"; // requires a loader
+import 'react-responsive-carousel/lib/styles/carousel.min.css';
 import { Carousel } from 'react-responsive-carousel';
-import bannerImg2 from '../../assets/banner/banner2.png'
-import bannerImg3 from '../../assets/banner/banner3.png'
-
-import { BsArrowUpRightCircleFill } from 'react-icons/bs';
 import FirstBanner from '../../Components/Banners/FirstBanner';
 import SecBanner from '../../Components/Banners/SecBanner copy';
 import ThiBanner from '../../Components/Banners/ThiBanner';
 
 const Hero = () => {
     return (
-        <div>
-             <Carousel
-             autoPlay={true}
-             infiniteLoop={true}
-             >
-                <div>
-                    <FirstBanner></FirstBanner>
-                    
-                </div>
-                <div>
-                    <SecBanner></SecBanner>
-                </div>
-                <div>
-                  <ThiBanner></ThiBanner>
-                </div>
-            </Carousel>
-        </div>
+        <section className="max-w-auto mx-auto  pt-4 pb-6">
+            <div className="rounded-3xl overflow-hidden bg-white shadow-sm border border-gray-100 [&_.carousel_.slide]:bg-white [&_.carousel_.control-dots]:bottom-3">
+                <Carousel
+                    autoPlay
+                    infiniteLoop
+                    stopOnHover
+                    interval={4500}
+                    transitionTime={650}
+                    showThumbs={false}
+                    showStatus={false}
+                    showArrows={false}
+                    swipeable
+                    emulateTouch
+                >
+                    <FirstBanner />
+                    <SecBanner />
+                    <ThiBanner />
+                </Carousel>
+            </div>
+        </section>
     );
 };
 
